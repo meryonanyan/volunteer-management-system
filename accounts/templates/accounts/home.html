@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hy">
 <head>
@@ -13,10 +12,17 @@
 
     <p>Դուք հաջողությամբ մուտք եք գործել համակարգ։</p>
 
+    {% if user.role == 'VOLUNTEER' %}
+        <a href="{% url 'volunteer_profile' %}">
+            <button type="button">Իմ կամավորի պրոֆիլը</button>
+        </a>
+    {% endif %}
+
     <br><br>
 
-<a href="{% url 'logout' %}">
-    <button type="button">Դուրս գալ</button>
-</a>
+    <a href="{% url 'logout' %}">
+        <button type="button">Դուրս գալ</button>
+    </a>
+
 </body>
 </html>

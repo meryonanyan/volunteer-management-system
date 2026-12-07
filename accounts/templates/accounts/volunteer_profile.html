@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Իմ կամավորի պրոֆիլը</title>
+</head>
+<body>
+
+    <h1>Իմ կամավորի պրոֆիլը</h1>
+
+    <div>
+        <h2>{{ profile.first_name }} {{ profile.last_name }}</h2>
+
+        <p><strong>Օգտանուն:</strong> {{ request.user.username }}</p>
+
+        <p><strong>Email:</strong> {{ request.user.email }}</p>
+
+        <p><strong>Տարիք:</strong> {{ profile.age|default:"Նշված չէ" }}</p>
+
+        <p><strong>Իմ մասին:</strong> {{ profile.bio|default:"Նշված չէ" }}</p>
+
+        <p><strong>Հմտություններ:</strong> {{ profile.skills|default:"Նշված չէ" }}</p>
+
+        <p><strong>Հետաքրքրություններ:</strong> {{ profile.interests|default:"Նշված չէ" }}</p>
+    </div>
+
+    <a href="{% url 'home' %}">Վերադառնալ գլխավոր էջ</a>
+
+</body>
+</html>

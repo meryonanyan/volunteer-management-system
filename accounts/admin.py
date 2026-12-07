@@ -1,7 +1,7 @@
 
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User
+from .models import User, VolunteerProfile
 
 
 @admin.register(User)
@@ -29,4 +29,21 @@ class CustomUserAdmin(UserAdmin):
         ('Additional Information', {
             'fields': ('email', 'role')
         }),
+    )
+
+@admin.register(VolunteerProfile)
+class VolunteerProfileAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'first_name',
+        'last_name',
+        'age',
+        'user',
+    )
+
+    search_fields = (
+        'first_name',
+        'last_name',
+        'user__username',
+        'user__email',
     )

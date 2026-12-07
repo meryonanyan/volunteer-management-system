@@ -4,7 +4,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 
 from .forms import RegistrationForm
-
+from .models import VolunteerProfile, User
 
 def register(request):
     if request.method == 'POST':
@@ -49,3 +49,23 @@ def home(request):
 def logout_view(request):
     logout(request)
     return redirect('login')
+
+@login_required
+def volunteer_profile(request):
+
+    if request.user.role != User.Role.VOLUNTEER:
+        return redirect('home')
+
+    profile, created = VolunteerProfile.objects.get_or_create(
+        user=request.user,
+        defaults={
+            'first_name': request.user.first_name,
+            'last_name': request.user.last_name,
+        }
+    )
+
+    return render(
+        request,
+        'accounts/volunteer_profile.html',
+        {'profile': profile}
+    )

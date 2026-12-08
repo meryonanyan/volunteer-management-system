@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 
-from .forms import RegistrationForm
+from .forms import RegistrationForm, VolunteerProfileForm
 from .models import VolunteerProfile, User
 
 def register(request):
@@ -68,4 +68,38 @@ def volunteer_profile(request):
         request,
         'accounts/volunteer_profile.html',
         {'profile': profile}
+    )
+
+
+@login_required
+def edit_volunteer_profile(request):
+
+    if request.user.role != User.Role.VOLUNTEER:
+        return redirect('home')
+
+    profile, created = VolunteerProfile.objects.get_or_create(
+        user=request.user,
+        defaults={
+            'first_name': request.user.first_name,
+            'last_name': request.user.last_name,
+        }
+    )
+
+    if request.method == 'POST':
+        form = VolunteerProfileForm(
+            request.POST,
+            instance=profile
+        )
+
+        if form.is_valid():
+            form.save()
+            return redirect('volunteer_profile')
+
+    else:
+        form = VolunteerProfileForm(instance=profile)
+
+    return render(
+        request,
+        'accounts/edit_volunteer_profile.html',
+        {'form': form}
     )

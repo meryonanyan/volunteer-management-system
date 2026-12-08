@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Խմբագրել պրոֆիլը</title>
+</head>
+<body>
+
+    <h1>Խմբագրել իմ կամավորի պրոֆիլը</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Պահպանել փոփոխությունները</button>
+    </form>
+
+    <br>
+
+    <a href="{% url 'volunteer_profile' %}">
+        Վերադառնալ պրոֆիլ
+    </a>
+
+</body>
+</html>

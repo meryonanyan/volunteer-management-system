@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="hy">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Կամավորական հնարավորություններ</title>
+</head>
+
+<body>
+
+    <h1>Կամավորական հնարավորություններ</h1>
+
+    {% if user.is_authenticated and user.role == 'ORGANIZATION' %}
+    <a href="{% url 'opportunity_create' %}">
+        Ստեղծել նոր հնարավորություն
+    </a>
+    {% endif %}
+
+    {% for opportunity in opportunities %}
+    <div>
+        <h2>
+            <a href="{% url 'opportunity_detail' opportunity.pk %}">
+                {{ opportunity.title }}
+            </a>
+        </h2>
+
+        <p>{{ opportunity.description }}</p>
+        <p>Վայր՝ {{ opportunity.location }}</p>
+
+        {% if opportunity.required_skills %}
+        <p>Պահանջվող հմտություններ՝ {{ opportunity.required_skills }}</p>
+        {% endif %}
+
+        <p>Կազմակերպություն՝ {{ opportunity.organization.username }}</p>
+        <p>Սկիզբ՝ {{ opportunity.start_date }}</p>
+        <p>Ավարտ՝ {{ opportunity.end_date }}</p>
+    </div>
+    <hr>
+    {% empty %}
+    <p>Այս պահին կամավորական հնարավորություններ չկան։</p>
+    {% endfor %}
+
+</body>
+
+</html>

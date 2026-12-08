@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <title>Դիմել հնարավորությանը</title>
+</head>
+<body>
+
+    <h1>Դիմել հնարավորությանը</h1>
+
+    <h2>{{ opportunity.title }}</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">
+            Ուղարկել դիմումը
+        </button>
+    </form>
+
+    <a href="{% url 'opportunity_detail' opportunity.pk %}">
+        Վերադառնալ
+    </a>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <title>Ջնջել հնարավորությունը</title>
+</head>
+<body>
+
+    <h1>Ջնջել հնարավորությունը</h1>
+
+    <p>
+        Վստա՞հ ես, որ ցանկանում ես ջնջել
+        "{{ opportunity.title }}" հնարավորությունը։
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit">
+            Այո, ջնջել
+        </button>
+    </form>
+
+    <a href="{% url 'opportunity_detail' opportunity.pk %}">
+        Չեղարկել
+    </a>
+
+</body>
+</html>

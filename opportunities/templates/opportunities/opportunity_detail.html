@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="hy">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ opportunity.title }}</title>
+</head>
+
+<body>
+
+{% if messages %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+    <h1>{{ opportunity.title }}</h1>
+
+    <p>{{ opportunity.description }}</p>
+
+    <p>
+        Կազմակերպություն՝
+        {{ opportunity.organization.username }}
+    </p>
+
+    <p>Վայր՝ {{ opportunity.location }}</p>
+
+    <p>Պահանջվող հմտություններ՝ {{ opportunity.required_skills }}</p>
+
+    <p>Սկիզբ՝ {{ opportunity.start_date }}</p>
+
+    <p>Ավարտ՝ {{ opportunity.end_date }}</p>
+
+
+    {% if user.is_authenticated and user == opportunity.organization %}
+
+    <a href="{% url 'opportunity_update' opportunity.pk %}">
+        Խմբագրել հնարավորությունը
+    </a>
+
+    <a href="{% url 'opportunity_delete' opportunity.pk %}">
+        Ջնջել հնարավորությունը
+    </a>
+
+    {% endif %}
+
+{% if user.is_authenticated and user.role == 'VOLUNTEER' %}
+
+    {% if already_applied %}
+
+        <p>Դուք արդեն դիմել եք այս հնարավորությանը։</p>
+
+    {% else %}
+
+        <a href="{% url 'apply_to_opportunity' opportunity.pk %}">
+            Դիմել այս հնարավորությանը
+        </a>
+
+    {% endif %}
+
+{% endif %}
+
+    <a href="{% url 'opportunity_list' %}">
+        Վերադառնալ հնարավորությունների ցանկ
+    </a>
+
+</body>
+
+</html>

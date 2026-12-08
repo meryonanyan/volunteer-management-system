@@ -1,0 +1,79 @@
+
+from django.db import models
+from django.conf import settings
+
+
+class Opportunity(models.Model):
+
+    organization = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='opportunities'
+    )
+
+    title = models.CharField(max_length=200)
+
+    description = models.TextField()
+
+    location = models.CharField(max_length=255)
+
+    required_skills = models.TextField(blank=True)
+
+    start_date = models.DateField()
+
+    end_date = models.DateField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.title
+
+
+
+class Application(models.Model):
+
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'Pending'
+        ACCEPTED = 'ACCEPTED', 'Accepted'
+        REJECTED = 'REJECTED', 'Rejected'
+
+    opportunity = models.ForeignKey(
+        Opportunity,
+        on_delete=models.CASCADE,
+        related_name='applications'
+    )
+
+    volunteer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='applications'
+    )
+
+    phone = models.CharField(max_length=20)
+
+    message = models.TextField(blank=True)
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING
+    )
+
+    applied_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['opportunity', 'volunteer'],
+                name='unique_volunteer_application'
+            )
+        ]
+        ordering = ['-applied_at']
+
+    def __str__(self):
+        return f'{self.volunteer.username} - {self.opportunity.title}'
+

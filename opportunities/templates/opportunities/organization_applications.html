@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Ստացված դիմումներ</title>
+</head>
+
+<body>
+
+    <h1>Իմ հնարավորություններին ուղարկված դիմումները</h1>
+
+    {% if applications %}
+
+        {% for application in applications %}
+
+            <div>
+                <hr>
+
+                <h2>{{ application.opportunity.title }}</h2>
+
+                <p>
+                    Կամավոր՝
+                    {{ application.volunteer.username }}
+                </p>
+
+                <p>
+                    Էլ․ փոստ՝
+                    {{ application.volunteer.email }}
+                </p>
+
+                <p>
+                    Հեռախոս՝
+                    {{ application.phone }}
+                </p>
+
+                <p>
+                    Հաղորդագրություն՝
+                    {{ application.message|default:"Հաղորդագրություն չկա" }}
+                </p>
+
+                <p>
+                    Դիմելու ամսաթիվ՝
+                    {{ application.applied_at }}
+                </p>
+
+                <p>
+                    Կարգավիճակ՝
+                    {{ application.get_status_display }}
+                </p>
+
+
+{% if application.status == 'PENDING' %}
+
+    <form method="POST" action="{% url 'update_application_status' application.pk %}">
+        {% csrf_token %}
+
+        <button type="submit" name="status" value="ACCEPTED">
+            Ընդունել դիմումը
+        </button>
+
+        <button type="submit" name="status" value="REJECTED">
+            Մերժել դիմումը
+        </button>
+
+    </form>
+
+{% elif application.status == 'ACCEPTED' %}
+
+    <p>Դիմումն ընդունված է։</p>
+
+{% elif application.status == 'REJECTED' %}
+
+    <p>Դիմումը մերժված է։</p>
+
+{% endif %}
+
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>Այս պահին դիմումներ չկան։</p>
+
+    {% endif %}
+
+    <a href="{% url 'opportunity_list' %}">
+        Վերադառնալ հնարավորությունների ցանկ
+    </a>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+
+from django import forms
+from .models import Opportunity, Application
+
+
+class OpportunityForm(forms.ModelForm):
+
+    class Meta:
+        model = Opportunity
+
+        fields = [
+            'title',
+            'description',
+            'location',
+            'required_skills',
+            'start_date',
+            'end_date',
+            'is_active',
+        ]
+
+        widgets = {
+            'start_date': forms.DateInput(
+                attrs={'type': 'date'}
+            ),
+            'end_date': forms.DateInput(
+                attrs={'type': 'date'}
+            ),
+            'description': forms.Textarea(
+                attrs={'rows': 5}
+            ),
+            'required_skills': forms.Textarea(
+                attrs={'rows': 3}
+            ),
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        start_date = cleaned_data.get('start_date')
+        end_date = cleaned_data.get('end_date')
+
+        if start_date and end_date and end_date < start_date:
+            raise forms.ValidationError(
+                'Ավարտի ամսաթիվը չի կարող նախորդել մեկնարկի ամսաթվին։'
+            )
+
+        return cleaned_data
+
+class ApplicationForm(forms.ModelForm):
+
+    class Meta:
+        model = Application
+
+        fields = [
+            'phone',
+            'message',
+        ]
+
+        widgets = {
+            'phone': forms.TextInput(
+                attrs={
+                    'placeholder': 'Մուտքագրեք հեռախոսահամարը'
+                }
+            ),
+            'message': forms.Textarea(
+                attrs={
+                    'rows': 4,
+                    'placeholder': 'Ինչո՞ւ եք ցանկանում մասնակցել։'
+                }
+            ),
+        }

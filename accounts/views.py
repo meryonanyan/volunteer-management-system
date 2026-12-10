@@ -2,6 +2,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from opportunities.models import Application
 
 from .forms import RegistrationForm, VolunteerProfileForm
 from .models import VolunteerProfile, User
@@ -102,4 +103,26 @@ def edit_volunteer_profile(request):
         request,
         'accounts/edit_volunteer_profile.html',
         {'form': form}
+    )
+
+
+@login_required
+def my_applications(request):
+
+    if request.user.role != User.Role.VOLUNTEER:
+        return redirect('home')
+
+    applications = Application.objects.filter(
+        volunteer=request.user
+    ).select_related(
+        'opportunity',
+        'opportunity__organization'
+    )
+
+    return render(
+        request,
+        'accounts/my_applications.html',
+        {
+            'applications': applications
+        }
     )

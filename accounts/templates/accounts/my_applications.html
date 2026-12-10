@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Իմ դիմումները</title>
+</head>
+
+<body>
+
+    <h1>Իմ ուղարկած դիմումները</h1>
+
+    {% if applications %}
+
+        {% for application in applications %}
+
+            <div>
+                <hr>
+
+                <h2>{{ application.opportunity.title }}</h2>
+
+                <p>
+                    Կազմակերպություն՝
+                    {{ application.opportunity.organization.username }}
+                </p>
+
+                <p>
+                    Վայր՝
+                    {{ application.opportunity.location }}
+                </p>
+
+                <p>
+                    Դիմելու ամսաթիվ՝
+                    {{ application.applied_at }}
+                </p>
+
+                <p>
+                    Կարգավիճակ՝
+                    {{ application.get_status_display }}
+                </p>
+
+                <a href="{% url 'opportunity_detail' application.opportunity.pk %}">
+                    Դիտել հնարավորությունը
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>Դուք դեռ ոչ մի հնարավորության չեք դիմել։</p>
+
+    {% endif %}
+
+    <a href="{% url 'home' %}">
+        Վերադառնալ անձնական էջ
+    </a>
+
+</body>
+</html>

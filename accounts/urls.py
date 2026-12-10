@@ -9,4 +9,5 @@ urlpatterns = [
 
     path('profile/', views.volunteer_profile, name='volunteer_profile'),
     path('profile/edit/', views.edit_volunteer_profile, name='edit_volunteer_profile'),
+    path('my-applications/', views.my_applications, name='my_applications'),
 ]

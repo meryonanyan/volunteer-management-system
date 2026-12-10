@@ -1,6 +1,6 @@
 
 from django.contrib import admin
-from .models import Opportunity, Application
+from .models import Opportunity, Application, VolunteerParticipation
 
 
 @admin.register(Opportunity)
@@ -38,3 +38,29 @@ class ApplicationAdmin(admin.ModelAdmin):
     )
 
     readonly_fields = ('applied_at',)
+
+@admin.register(VolunteerParticipation)
+class VolunteerParticipationAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'application',
+        'hours_worked',
+        'participation_date',
+        'is_confirmed',
+        'confirmed_at',
+    )
+
+    list_filter = (
+        'is_confirmed',
+        'participation_date',
+    )
+
+    search_fields = (
+        'application__volunteer__username',
+        'application__opportunity__title',
+    )
+
+    readonly_fields = (
+        'created_at',
+        'confirmed_at',
+    )

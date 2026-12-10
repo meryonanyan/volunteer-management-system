@@ -2,10 +2,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.utils import timezone
 from django.core.exceptions import PermissionDenied
 
-from .models import Opportunity, Application
-from .forms import OpportunityForm, ApplicationForm
+from .models import Opportunity, Application, VolunteerParticipation
+from .forms import OpportunityForm, ApplicationForm, ParticipationForm
 
 
 def opportunity_list(request):
@@ -249,3 +250,67 @@ def update_application_status(request, pk):
     )
 
     return redirect('organization_applications')
+
+
+@login_required
+def organization_dashboard(request):
+
+    if request.user.role != 'ORGANIZATION':
+        raise PermissionDenied
+
+    opportunities = Opportunity.objects.filter(
+        organization=request.user
+    ).order_by('-created_at')
+
+    return render(
+        request,
+        'opportunities/organization_dashboard.html',
+        {
+            'opportunities': opportunities
+        }
+    )
+
+@login_required
+def record_participation(request, application_id):
+    if request.user.role != 'ORGANIZATION':
+        raise PermissionDenied
+
+    application = get_object_or_404(
+        Application,
+        pk=application_id,
+        opportunity__organization=request.user,
+        status=Application.Status.ACCEPTED
+    )
+
+    participation = getattr(application, 'participation', None)
+
+    if request.method == 'POST':
+        form = ParticipationForm(request.POST, instance=participation)
+
+        if form.is_valid():
+            participation = form.save(commit=False)
+            participation.application = application
+
+            # Եթե ժամերը խմբագրվում են, կրկին պետք է հաստատել։
+            participation.is_confirmed = False
+            participation.confirmed_at = None
+
+            participation.save()
+
+            messages.success(
+                request,
+                'Կամավորի մասնակցության ժամերը հաջողությամբ գրանցվեցին։'
+            )
+            return redirect('organization_applications')
+
+    else:
+        form = ParticipationForm(instance=participation)
+
+    return render(
+        request,
+        'opportunities/participation_form.html',
+        {
+            'form': form,
+            'application': application,
+        }
+    )

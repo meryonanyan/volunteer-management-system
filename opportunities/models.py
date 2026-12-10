@@ -1,7 +1,6 @@
-
 from django.db import models
 from django.conf import settings
-
+from django.core.validators import MinValueValidator
 
 class Opportunity(models.Model):
 
@@ -77,3 +76,34 @@ class Application(models.Model):
     def __str__(self):
         return f'{self.volunteer.username} - {self.opportunity.title}'
 
+class VolunteerParticipation(models.Model):
+
+    application = models.OneToOneField(
+        Application,
+        on_delete=models.CASCADE,
+        related_name='participation'
+    )
+
+    hours_worked = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        default=0,
+        validators=[MinValueValidator(0)]
+    )
+
+    participation_date = models.DateField()
+
+    is_confirmed = models.BooleanField(default=False)
+
+    confirmed_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return (
+            f'{self.application.volunteer.username} - '
+            f'{self.hours_worked} ժամ'
+        )

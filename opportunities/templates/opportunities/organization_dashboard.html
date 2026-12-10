@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Կազմակերպության կառավարում</title>
+</head>
+<body>
+
+    <h1>Կազմակերպության կառավարման վահանակ</h1>
+
+    <p>Բարի գալուստ, {{ user.username }}։</p>
+
+    <h2>Իմ հրապարակած հնարավորությունները</h2>
+
+    <a href="{% url 'opportunity_create' %}">
+        <button type="button">Ստեղծել նոր հնարավորություն</button>
+    </a>
+
+    <a href="{% url 'organization_applications' %}">
+        <button type="button">Ստացված դիմումներ</button>
+    </a>
+
+    <hr>
+
+    {% if opportunities %}
+        {% for opportunity in opportunities %}
+
+            <h3>{{ opportunity.title }}</h3>
+
+            <p>Վայր՝ {{ opportunity.location }}</p>
+
+            <p>Սկիզբ՝ {{ opportunity.start_date }}</p>
+
+            <p>Ավարտ՝ {{ opportunity.end_date }}</p>
+
+            <p>
+                Կարգավիճակ՝
+                {% if opportunity.is_active %}
+                    Ակտիվ
+                {% else %}
+                    Ոչ ակտիվ
+                {% endif %}
+            </p>
+
+            <a href="{% url 'opportunity_detail' opportunity.pk %}">
+                Դիտել
+            </a>
+
+            <a href="{% url 'opportunity_update' opportunity.pk %}">
+                Խմբագրել
+            </a>
+
+            <a href="{% url 'opportunity_delete' opportunity.pk %}">
+                Ջնջել
+            </a>
+
+            <hr>
+
+        {% endfor %}
+    {% else %}
+        <p>Դուք դեռ կամավորական հնարավորություններ չեք հրապարակել։</p>
+    {% endif %}
+
+    <a href="{% url 'home' %}">Վերադառնալ գլխավոր էջ</a>
+
+</body>
+</html>

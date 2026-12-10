@@ -1,6 +1,6 @@
 
 from django import forms
-from .models import Opportunity, Application
+from .models import Opportunity, Application, VolunteerParticipation
 
 
 class OpportunityForm(forms.ModelForm):
@@ -66,6 +66,32 @@ class ApplicationForm(forms.ModelForm):
                 attrs={
                     'rows': 4,
                     'placeholder': 'Ինչո՞ւ եք ցանկանում մասնակցել։'
+                }
+            ),
+        }
+
+
+class ParticipationForm(forms.ModelForm):
+
+    class Meta:
+        model = VolunteerParticipation
+
+        fields = [
+            'hours_worked',
+            'participation_date',
+        ]
+
+        widgets = {
+            'hours_worked': forms.NumberInput(
+                attrs={
+                    'min': '0',
+                    'step': '0.25',
+                    'placeholder': 'Մուտքագրեք ժամերի քանակը'
+                }
+            ),
+            'participation_date': forms.DateInput(
+                attrs={
+                    'type': 'date'
                 }
             ),
         }

@@ -249,3 +249,22 @@ def update_application_status(request, pk):
     )
 
     return redirect('organization_applications')
+
+
+@login_required
+def organization_dashboard(request):
+
+    if request.user.role != 'ORGANIZATION':
+        raise PermissionDenied
+
+    opportunities = Opportunity.objects.filter(
+        organization=request.user
+    ).order_by('-created_at')
+
+    return render(
+        request,
+        'opportunities/organization_dashboard.html',
+        {
+            'opportunities': opportunities
+        }
+    )

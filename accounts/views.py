@@ -126,3 +126,4 @@ def my_applications(request):
             'applications': applications
         }
     )
+

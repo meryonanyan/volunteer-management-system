@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="hy">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,9 +14,19 @@
     <p>Դուք հաջողությամբ մուտք եք գործել համակարգ։</p>
 
     {% if user.role == 'VOLUNTEER' %}
-        <a href="{% url 'volunteer_profile' %}">
-            <button type="button">Իմ կամավորի պրոֆիլը</button>
-        </a>
+    <a href="{% url 'volunteer_profile' %}">
+        <button type="button">Իմ կամավորի պրոֆիլը</button>
+    </a>
+    {% endif %}
+
+    {% if user.role == 'ORGANIZATION' %}
+    <br><br>
+
+    <a href="{% url 'organization_dashboard' %}">
+        <button type="button">
+            Կազմակերպության կառավարման վահանակ
+        </button>
+    </a>
     {% endif %}
 
     <br><br>
@@ -25,4 +36,5 @@
     </a>
 
 </body>
+
 </html>

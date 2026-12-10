@@ -46,4 +46,10 @@ path(
     views.update_application_status,
     name='update_application_status'
 ),
+
+path(
+    'organization/dashboard/',
+    views.organization_dashboard,
+    name='organization_dashboard'
+),
 ]

@@ -24,3 +24,5 @@ staticfiles/
 # Operating system
 .DS_Store
 Thumbs.db
+
+volunteer_documents/

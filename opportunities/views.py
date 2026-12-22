@@ -5,8 +5,18 @@ from django.contrib import messages
 from django.utils import timezone
 from django.core.exceptions import PermissionDenied
 
-from .models import Opportunity, Application, VolunteerParticipation
-from .forms import OpportunityForm, ApplicationForm, ParticipationForm
+from .models import (
+    Opportunity,
+    Application,
+    VolunteerParticipation,
+    VolunteerDocument,
+)
+from .forms import (
+    OpportunityForm,
+    ApplicationForm,
+    ParticipationForm,
+    VolunteerDocumentUploadForm,
+)
 
 
 def opportunity_list(request):
@@ -312,5 +322,110 @@ def record_participation(request, application_id):
         {
             'form': form,
             'application': application,
+        }
+    )
+
+@login_required
+def upload_volunteer_documents(request, pk):
+
+    if request.user.role != 'ORGANIZATION':
+        raise PermissionDenied
+
+    opportunity = get_object_or_404(
+        Opportunity,
+        pk=pk,
+        organization=request.user
+    )
+
+    accepted_applications = Application.objects.filter(
+        opportunity=opportunity,
+        status=Application.Status.ACCEPTED
+    ).select_related('volunteer')
+
+    volunteers = [
+        application.volunteer
+        for application in accepted_applications
+    ]
+
+    if request.method == 'POST':
+        form = VolunteerDocumentUploadForm(
+            request.POST,
+            request.FILES
+        )
+
+        files = request.FILES.getlist('files')
+        volunteer_ids = request.POST.getlist('volunteer_ids')
+
+        if form.is_valid():
+
+            if not files:
+                messages.error(
+                    request,
+                    'Խնդրում ենք ընտրել առնվազն մեկ ֆայլ։'
+                )
+
+            elif len(files) != len(volunteer_ids):
+                messages.error(
+                    request,
+                    'Յուրաքանչյուր ֆայլի համար պետք է ընտրել կամավոր։'
+                )
+
+            else:
+                valid_volunteer_ids = {
+                    volunteer.id for volunteer in volunteers
+                }
+
+                selected_ids = []
+
+                for volunteer_id in volunteer_ids:
+                    try:
+                        selected_id = int(volunteer_id)
+                    except (ValueError, TypeError):
+                        selected_ids = []
+                        break
+
+                    if selected_id not in valid_volunteer_ids:
+                        selected_ids = []
+                        break
+
+                    selected_ids.append(selected_id)
+
+                if not selected_ids:
+                    messages.error(
+                        request,
+                        'Ընտրված կամավորները վավեր չեն։'
+                    )
+
+                else:
+                    for uploaded_file, volunteer_id in zip(
+                        files,
+                        selected_ids
+                    ):
+                        VolunteerDocument.objects.create(
+                            opportunity=opportunity,
+                            volunteer_id=volunteer_id,
+                            file=uploaded_file
+                        )
+
+                    messages.success(
+                        request,
+                        'Փաստաթղթերը հաջողությամբ վերբեռնվեցին։'
+                    )
+
+                    return redirect(
+                        'upload_volunteer_documents',
+                        pk=opportunity.pk
+                    )
+
+    else:
+        form = VolunteerDocumentUploadForm()
+
+    return render(
+        request,
+        'opportunities/volunteer_document_upload.html',
+        {
+            'form': form,
+            'opportunity': opportunity,
+            'volunteers': volunteers,
         }
     )

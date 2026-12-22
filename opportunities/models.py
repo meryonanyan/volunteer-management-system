@@ -107,3 +107,38 @@ class VolunteerParticipation(models.Model):
             f'{self.application.volunteer.username} - '
             f'{self.hours_worked} ժամ'
         )
+
+
+class VolunteerDocument(models.Model):
+
+    opportunity = models.ForeignKey(
+        Opportunity,
+        on_delete=models.CASCADE,
+        related_name='volunteer_documents'
+    )
+
+    volunteer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='volunteer_documents'
+    )
+
+    file = models.FileField(
+        upload_to='volunteer_documents/'
+    )
+
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return (
+            f'{self.volunteer.username} - '
+            f'{self.opportunity.title}'
+        )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['opportunity', 'volunteer'],
+                name='unique_volunteer_document_per_opportunity'
+            )
+        ]

@@ -1,0 +1,129 @@
+ 
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Վկայականների վերբեռնում</title>
+</head>
+<body>
+
+    <h1>Վկայականների վերբեռնում</h1>
+
+    <h2>Միջոցառում՝ {{ opportunity.title }}</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <p>
+            <label>Ընտրել վկայականները՝</label>
+            {{ form.files }}
+        </p>
+
+        <div id="file-list"></div>
+
+        <button type="submit">Վերբեռնել վկայականները</button>
+    </form>
+
+    <p>
+        <a href="{% url 'organization_dashboard' %}">
+            Վերադառնալ կազմակերպության էջ
+        </a>
+    </p>
+
+    <div id="volunteer-data"
+     data-volunteers='[
+        {% for volunteer in volunteers %}
+        {"id": "{{ volunteer.id }}", "username": "{{ volunteer.username|escapejs }}"}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+     ]'>
+</div>
+
+
+<script>
+    const fileInput = document.getElementById('id_files');
+    const fileList = document.getElementById('file-list');
+
+    const volunteerData = document.getElementById('volunteer-data');
+
+    const volunteers = JSON.parse(
+        volunteerData.dataset.volunteers
+    );
+
+    function updateVolunteerOptions() {
+        const selects = fileList.querySelectorAll(
+            'select[name="volunteer_ids"]'
+        );
+
+        const selectedIds = Array.from(selects)
+            .map(select => select.value)
+            .filter(value => value !== '');
+
+        selects.forEach(currentSelect => {
+            const currentValue = currentSelect.value;
+
+            Array.from(currentSelect.options).forEach(option => {
+                if (option.value === '') {
+                    return;
+                }
+
+                option.disabled =
+                    selectedIds.includes(option.value) &&
+                    option.value !== currentValue;
+            });
+        });
+    }
+
+    fileInput.addEventListener('change', function () {
+        fileList.innerHTML = '';
+
+        Array.from(fileInput.files).forEach(file => {
+            const container = document.createElement('div');
+
+            const fileName = document.createElement('p');
+            fileName.textContent = file.name;
+
+            const label = document.createElement('label');
+            label.textContent = 'Ընտրել կամավոր՝ ';
+
+            const select = document.createElement('select');
+            select.name = 'volunteer_ids';
+            select.required = true;
+
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = 'Ընտրել կամավորին';
+
+            select.appendChild(defaultOption);
+
+            volunteers.forEach(volunteer => {
+                const option = document.createElement('option');
+
+                option.value = volunteer.id;
+                option.textContent = volunteer.username;
+
+                select.appendChild(option);
+            });
+
+            select.addEventListener('change', updateVolunteerOptions);
+
+            label.appendChild(select);
+            container.appendChild(fileName);
+            container.appendChild(label);
+
+            fileList.appendChild(container);
+        });
+
+        updateVolunteerOptions();
+    });
+</script>
+
+
+</body>
+</html>

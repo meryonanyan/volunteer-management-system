@@ -1,6 +1,11 @@
 
 from django import forms
-from .models import Opportunity, Application, VolunteerParticipation
+from .models import (
+    Opportunity,
+    Application,
+    VolunteerParticipation,
+    VolunteerDocument,
+)
 
 
 class OpportunityForm(forms.ModelForm):
@@ -95,3 +100,39 @@ class ParticipationForm(forms.ModelForm):
                 }
             ),
         }
+
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class MultipleFileField(forms.FileField):
+
+    widget = MultipleFileInput
+
+    def clean(self, data, initial=None):
+
+        single_file_clean = super().clean
+
+        if isinstance(data, (list, tuple)):
+            if not data:
+                raise forms.ValidationError(
+                    'Խնդրում ենք ընտրել առնվազն մեկ ֆայլ։'
+                )
+
+            result = [
+                single_file_clean(file, initial)
+                for file in data
+            ]
+
+        else:
+            result = single_file_clean(data, initial)
+
+        return result
+
+
+class VolunteerDocumentUploadForm(forms.Form):
+
+    files = MultipleFileField(
+        label='Ընտրել հավաստագրերը',
+        required=True
+    )

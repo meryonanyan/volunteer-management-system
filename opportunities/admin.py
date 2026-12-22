@@ -1,6 +1,11 @@
 
 from django.contrib import admin
-from .models import Opportunity, Application, VolunteerParticipation
+from .models import (
+    Opportunity,
+    Application,
+    VolunteerParticipation,
+    VolunteerDocument,
+)
 
 
 @admin.register(Opportunity)
@@ -64,3 +69,26 @@ class VolunteerParticipationAdmin(admin.ModelAdmin):
         'created_at',
         'confirmed_at',
     )
+
+@admin.register(VolunteerDocument)
+class VolunteerDocumentAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'volunteer',
+        'opportunity',
+        'file',
+        'uploaded_at',
+    )
+
+    list_filter = (
+        'uploaded_at',
+        'opportunity',
+    )
+
+    search_fields = (
+        'volunteer__username',
+        'opportunity__title',
+        'opportunity__organization__username',
+    )
+
+    readonly_fields = ('uploaded_at',)

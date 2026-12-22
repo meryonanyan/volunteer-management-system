@@ -39,17 +39,23 @@ urlpatterns = [
     'organization/applications/',
     views.organization_applications,
     name='organization_applications'
-),
+    ),
 
-path(
-    'applications/<int:pk>/status/',
-    views.update_application_status,
-    name='update_application_status'
-),
+    path(
+        'applications/<int:pk>/status/',
+        views.update_application_status,
+        name='update_application_status'
+    ),
 
-path(
-    'organization/dashboard/',
-    views.organization_dashboard,
-    name='organization_dashboard'
-),
+    path(
+        'organization/dashboard/',
+        views.organization_dashboard,
+        name='organization_dashboard'
+    ),
+
+    path(
+        'organization/opportunities/<int:pk>/documents/upload/',
+        views.upload_volunteer_documents,
+        name='upload_volunteer_documents'
+    ),
 ]

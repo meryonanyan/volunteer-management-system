@@ -1,8 +1,10 @@
-
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from opportunities.models import Application
+from django.http import FileResponse
+from opportunities.models import VolunteerDocument
+from django.core.exceptions import PermissionDenied
 
 from .forms import RegistrationForm, VolunteerProfileForm
 from .models import VolunteerProfile, User
@@ -117,6 +119,8 @@ def my_applications(request):
     ).select_related(
         'opportunity',
         'opportunity__organization'
+    ).prefetch_related(
+        'opportunity__volunteer_documents'
     )
 
     return render(
@@ -127,3 +131,20 @@ def my_applications(request):
         }
     )
 
+@login_required
+def download_volunteer_document(request, pk):
+
+    if request.user.role != User.Role.VOLUNTEER:
+        raise PermissionDenied
+
+    document = get_object_or_404(
+        VolunteerDocument,
+        pk=pk,
+        volunteer=request.user
+    )
+
+    return FileResponse(
+        document.file.open('rb'),
+        as_attachment=True,
+        filename=document.file.name.split('/')[-1]
+    )
